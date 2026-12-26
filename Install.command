@@ -5,6 +5,17 @@ export PATH=/usr/bin:/bin:/usr/sbin:/sbin
 cd "${0:A:h}"
 source theme/paths.zsh
 check_targets
+check_agent
+plain=no
+mode=ask
+for arg in "$@"; do
+  case "$arg" in
+    --plain) plain=yes ;;
+    --manual) mode=manual ;;
+    --single-dock) mode=auto ;;
+    *) fail "Usage: Install.command [--plain] [--single-dock | --manual]" ;;
+  esac
+done
 spotify=/Applications/Spotify.app
 apps="$spotify/Contents/Resources/Apps"
 [[ -f "$apps/xpui.spa" ]] || fail "Install the Spotify desktop app in /Applications first."
@@ -30,7 +41,7 @@ cat theme/glass.js theme/position.js > "$root/glass.js"
 sed -i '' 's|</body>|<script defer src="/glass.js"></script></body>|' "$root/index.html"
 icon="$spotify/Contents/Resources/AppIcon.icns"
 sips -s format png "$icon" --out "$root/glass-logo.png" >/dev/null
-if [[ "${1:-}" != "--plain" ]] && wallpaper=$(osascript -l JavaScript theme/wallpaper.js 2>/dev/null) && [[ -f "$wallpaper" ]] && sips -s format jpeg "$wallpaper" --out "$root/desktop.jpg" >/dev/null 2>&1; then
+if [[ "$plain" != yes ]] && wallpaper=$(osascript -l JavaScript theme/wallpaper.js 2>/dev/null) && [[ -f "$wallpaper" ]] && sips -s format jpeg "$wallpaper" --out "$root/desktop.jpg" >/dev/null 2>&1; then
   print "Using your current wallpaper."
 else
   print "Using plain charcoal."
@@ -43,18 +54,55 @@ plutil -remove CFBundleIconName "$app/Contents/Info.plist" 2>/dev/null || true
 cp "$icon" "$app/Contents/Resources/applet.icns"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
-# Preserve an existing optional local launch helper during a theme refresh.
-if [[ -x "$support/SingleDock" && ! -L "$support/SingleDock" ]]; then
-  cp -p "$support/SingleDock" "$new/SingleDock"
+if [[ "$mode" == ask ]]; then
+  print "Single Dock mode pins Spotify, replaces any Glass shortcut and starts a login helper."
+  print "It restarts ordinary Spotify launches with the theme. The Dock may briefly refresh."
+  if [[ -t 0 ]]; then
+    read -r "choice?Enable Single Dock mode? [Y/n] "
+    case "$choice" in
+      y|Y|yes|Yes|"") mode=auto ;;
+      *) mode=manual ;;
+    esac
+  else
+    fail "Choose --single-dock or --manual for noninteractive installs."
+  fi
 fi
-# Keep previous managed files available for recovery.
+if [[ "$mode" == auto ]]; then
+  if [[ -f theme/SingleDock ]]; then
+    cp theme/SingleDock "$new/SingleDock"
+    chmod 700 "$new/SingleDock"
+    codesign --verify --strict "$new/SingleDock"
+  elif xcode-select -p >/dev/null 2>&1 && xcrun --find swiftc >/dev/null 2>&1; then
+    swiftc -O theme/SingleDock.swift -o "$new/SingleDock"
+  else
+    fail "Download the macOS release ZIP for the included helper or use --manual."
+  fi
+  mkdir -p "$HOME/Library/LaunchAgents"
+  plist="$work/$agent_id.plist"
+  plutil -create xml1 "$plist"
+  plutil -insert Label -string "$agent_id" "$plist"
+  plutil -insert ProgramArguments -array "$plist"
+  plutil -insert ProgramArguments.0 -string "$support/SingleDock" "$plist"
+  plutil -insert RunAtLoad -bool YES "$plist"
+  plutil -insert LimitLoadToSessionType -string Aqua "$plist"
+fi
 backup="$HOME/.Trash/Spotify Glass backup $(uuidgen)"
-if [[ -e "$support" || -e "$launcher" ]]; then
+if [[ -e "$support" || -e "$launcher" || -e "$agent" ]]; then
   mkdir "$backup"
+  stop_agent
   if [[ -e "$support" ]]; then mv "$support" "$backup/"; fi
   if [[ -e "$launcher" ]]; then mv "$launcher" "$backup/"; fi
 fi
 mv "$new" "$support"
 mv "$app" "$launcher"
+if [[ "$mode" == auto ]]; then
+  mv "$plist" "$agent"
+  if ! launchctl bootstrap "$domain" "$agent" || ! change=$("$support/SingleDock" --pin); then
+    fail "Automatic setup failed. Run Install.command again and choose manual mode."
+  fi
+  if [[ "$change" == changed ]]; then killall -u "$(id -un)" Dock || true; fi
+  print "Installed. Quit Spotify with Command-Q, then click the regular Spotify icon in your Dock."
+else
+  print "Installed. Quit Spotify with Command-Q, then open Spotify Glass in ~/Applications."
+fi
 rmdir "$work"
-print "Installed. Quit Spotify with Command-Q, then open Spotify Glass in ~/Applications."

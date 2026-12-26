@@ -5,12 +5,19 @@ A dark glass theme for the Spotify desktop app. It uses a blurred copy of your w
 ## Install
 
 1. Install [Spotify for Mac](https://www.spotify.com/download/mac/) in Applications, sign in and quit with **⌘Q**.
-2. Unzip Spotify Glass. Keep the scripts and the **theme** folder together.
-3. Double-click **Install.command**. When Terminal says “Installed”, open **Spotify Glass** from your personal Applications folder. In Finder, press **⇧⌘G** and enter `~/Applications`.
+2. Download **Spotify-Glass-macOS-v1.1.0.zip** from [Releases](https://github.com/adityav0hra/spotify-glass/releases/latest), unzip it and keep the folder together. The release ZIP includes the Intel and Apple silicon helper. GitHub’s automatic source ZIP requires Swift developer tools for single-icon mode.
+3. Double-click **Install.command**. Press **Return** to enable Single Dock mode or enter **n** for manual mode.
+4. In Single Dock mode, click **Spotify** in the Dock. In manual mode, open **Spotify Glass** with Spotlight or from `~/Applications`.
 
-Open **Spotify Glass** with Spotlight (⌘Space) or from ~/Applications. Glass runs as a background launcher, so only Spotify appears in the Dock while playing. Leave both apps unpinned to avoid a duplicate shortcut. Opening Glass while standard Spotify is running restarts Spotify and may interrupt playback. Opening Glass again while themed leaves the current session running. To switch back, quit with ⌘Q and launch the original Spotify app.
+### How Single Dock mode works
 
-If the script does not open, inspect it first. In Terminal, type `zsh ` with a trailing space, drag **Install.command** into the window and press Return. No admin password or developer tools are needed.
+The installer keeps one regular Spotify shortcut, replaces a pinned Glass launcher if present, and adds Spotify if neither was pinned. Your Dock may briefly refresh. Leave the Glass launcher unpinned.
+
+A local login helper listens for ordinary Spotify launches, including from Finder. It briefly restarts a standard session with the theme. This can interrupt playback. The helper leaves themed sessions and launches with special arguments alone. It runs under your account through `~/Library/LaunchAgents/local.spotifyglass.singledock.plist`. If macOS asks about background items, allow it only if you want automatic theming.
+
+To disable automatic theming, quit Spotify, rerun the installer and choose **n**. This removes the helper. Use the original Spotify app for standard mode or open Spotify Glass for the theme.
+
+If Terminal does not open, inspect the scripts first. Type `zsh ` with a trailing space in Terminal, drag **Install.command** into the window and press Return. The installer accepts `--single-dock`, `--manual` and `--plain`. The bundled helper is locally signed and has no Apple notarization. If macOS blocks it, use manual mode or build from source with Swift developer tools. No administrator password is needed.
 
 ## Privacy and appearance
 
@@ -28,6 +35,11 @@ After Spotify updates, the launcher opens standard Spotify until you run the ins
 
 ## Remove
 
-Quit Spotify and run **Uninstall.command**. It moves only the managed launcher and theme directory to Trash. Your Spotify app, account and library stay in place.
+Quit Spotify and run **Uninstall.command**. It unloads the login helper and moves the managed launcher, login item and theme directory to Trash. The standard Spotify Dock shortcut stays available. Your Spotify app, account and library stay in place.
 
 This independent project is unaffiliated with Spotify or Apple.
+
+
+## Building the helper
+
+With Xcode Command Line Tools installed, run `zsh scripts/test-dock.zsh` and `zsh scripts/build-helper.zsh`. The second command produces `dist/SingleDock`. Release ZIPs include this executable in `theme/`. When installing directly from source, the installer builds the helper for the local Mac.

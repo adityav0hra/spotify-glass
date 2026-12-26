@@ -168,3 +168,15 @@ body .HrbnNN7vkqezs06y4T6p {
 .Root .RJvwd73UKg1yJ4sK3EIg :is([data-testid="card-container"],[data-encore-id="card"]):has(a[href*="/artist/"]) :is(img,[data-testid="card-image"]) {
   border-radius:50%!important;
 }
+
+/* The shared sticky header receives a live inline colour from Spotify.
+   Keep its scroll opacity and neutralise only the layers behind controls. */
+.Root .U8I4CSr5IjY1c7hIbTW1 .dtiw0OaK6989RIhzPa0d {
+  background:linear-gradient(#202023f5,#19191cf5)!important;
+  backdrop-filter:blur(18px) saturate(0%);
+  box-shadow:inset 0 -1px #ffffff0a;
+}
+.Root .U8I4CSr5IjY1c7hIbTW1 .dtiw0OaK6989RIhzPa0d::after,
+.Root .U8I4CSr5IjY1c7hIbTW1 .dtiw0OaK6989RIhzPa0d > * {
+  background:transparent!important;
+}

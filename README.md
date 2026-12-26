@@ -8,7 +8,7 @@ A dark glass theme for the Spotify desktop app. It uses a blurred copy of your w
 2. Unzip Spotify Glass. Keep the scripts and the **theme** folder together.
 3. Double-click **Install.command**. When Terminal says “Installed”, open **Spotify Glass** from your personal Applications folder. In Finder, press **⇧⌘G** and enter `~/Applications`.
 
-Drag **Spotify Glass** from ~/Applications to the Dock and use that shortcut to start the theme. Opening Glass while standard Spotify is running restarts Spotify and may interrupt playback. Opening Glass again while themed leaves the current session running. To switch back, quit with ⌘Q and launch the original Spotify app.
+Open **Spotify Glass** with Spotlight (⌘Space) or from ~/Applications. Glass runs as a background launcher, so only Spotify appears in the Dock while playing. Leave both apps unpinned to avoid a duplicate shortcut. Opening Glass while standard Spotify is running restarts Spotify and may interrupt playback. Opening Glass again while themed leaves the current session running. To switch back, quit with ⌘Q and launch the original Spotify app.
 
 If the script does not open, inspect it first. In Terminal, type `zsh ` with a trailing space, drag **Install.command** into the window and press Return. No admin password or developer tools are needed.
 

@@ -38,6 +38,7 @@ fi
 print -r -- "$version" > "$new/.spotify-glass"
 osacompile -o "$app" theme/Launcher.applescript
 plutil -replace CFBundleIdentifier -string "$bundle_id" "$app/Contents/Info.plist"
+plutil -replace LSUIElement -bool YES "$app/Contents/Info.plist"
 plutil -remove CFBundleIconName "$app/Contents/Info.plist" 2>/dev/null || true
 cp "$icon" "$app/Contents/Resources/applet.icns"
 codesign --force --sign - "$app"

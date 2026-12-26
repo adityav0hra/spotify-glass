@@ -127,3 +127,21 @@ body .HrbnNN7vkqezs06y4T6p {
   background:linear-gradient(130deg,#ffffff14,transparent),#17171a80;
   backdrop-filter:blur(13px) saturate(130%);
 }
+
+/* Keep takeover artwork behind the playlist, including virtualised rows. */
+.Root .BPRPH_jrStQIw2m2qfDl:has([data-testid="playlist-page"]) {
+  isolation:isolate;
+  --background-base:#19191c;
+  background:#19191c!important;
+}
+.Root [data-testid="playlist-page"] {
+  isolation:isolate;
+  background:radial-gradient(ellipse 95% 520px at 55% 0,#303037,#19191c)!important;
+}
+.Root [data-testid="playlist-page"] :is([data-testid="playlist-tracklist"],[role="grid"]:has([data-testid="tracklist-row"])) {
+  background:#19191c!important;
+}
+.Root .BPRPH_jrStQIw2m2qfDl:has([data-testid="playlist-page"]) :is(.DaFzhRDyNpM9dr4DBTM9,[data-testid="topbar-content"] > div:empty,header > div:empty[style*="background-color"]) {
+  background:#202024ed!important;
+  backdrop-filter:blur(18px);
+}

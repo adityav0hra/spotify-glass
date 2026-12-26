@@ -43,6 +43,10 @@ plutil -remove CFBundleIconName "$app/Contents/Info.plist" 2>/dev/null || true
 cp "$icon" "$app/Contents/Resources/applet.icns"
 codesign --force --sign - "$app"
 codesign --verify --strict "$app"
+# Preserve an existing optional local launch helper during a theme refresh.
+if [[ -x "$support/SingleDock" && ! -L "$support/SingleDock" ]]; then
+  cp -p "$support/SingleDock" "$new/SingleDock"
+fi
 # Keep previous managed files available for recovery.
 backup="$HOME/.Trash/Spotify Glass backup $(uuidgen)"
 if [[ -e "$support" || -e "$launcher" ]]; then

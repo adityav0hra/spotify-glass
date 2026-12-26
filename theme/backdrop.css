@@ -145,3 +145,26 @@ body .HrbnNN7vkqezs06y4T6p {
   background:#202024ed!important;
   backdrop-filter:blur(18px);
 }
+
+/* Profile inherits a transparent main view. Fade the actual colour layer
+   alongside the gradient so its 232px bottom edge cannot show through. */
+.Root .RJvwd73UKg1yJ4sK3EIg {
+  isolation:isolate;
+  background:linear-gradient(180deg,#ffffff07,transparent 540px);
+}
+.Root .RJvwd73UKg1yJ4sK3EIg .T2XRKvkWneSSMSOCEo40 {
+  mask-image:linear-gradient(to bottom,#000,transparent 100%);
+  opacity:.34;
+}
+.Root .RJvwd73UKg1yJ4sK3EIg .dtiw0OaK6989RIhzPa0d {
+  opacity:.34;
+  mask-image:linear-gradient(to bottom,#000 35%,#0009);
+}
+.Root .RJvwd73UKg1yJ4sK3EIg h1 {
+  font-size:clamp(32px,6cqw,64px)!important;
+  line-height:1.12!important;
+  letter-spacing:-.035em!important;
+}
+.Root .RJvwd73UKg1yJ4sK3EIg :is([data-testid="card-container"],[data-encore-id="card"]):has(a[href*="/artist/"]) :is(img,[data-testid="card-image"]) {
+  border-radius:50%!important;
+}
